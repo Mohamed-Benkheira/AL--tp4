@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microservices Tester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root,[data-theme="light"]{
+  --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;
+  --color-surface-offset:#f3f0ec;--color-border:#d4d1ca;--color-divider:#dcd9d5;
+  --color-text:#28251d;--color-text-muted:#7a7974;--color-text-faint:#bab9b4;
+  --color-primary:#01696f;--color-primary-hover:#0c4e54;
+  --color-success:#437a22;--color-error:#a12c7b;--color-warning:#964219;
+  --color-orange:#da7101;
+  --shadow-sm:0 1px 2px rgba(40,37,29,0.06);--shadow-md:0 4px 12px rgba(40,37,29,0.08);
+  --radius-sm:0.375rem;--radius-md:0.5rem;--radius-lg:0.75rem;--radius-xl:1rem;--radius-full:9999px;
+  --text-xs:clamp(0.75rem,0.7rem + 0.25vw,0.875rem);
+  --text-sm:clamp(0.875rem,0.8rem + 0.35vw,1rem);
+  --text-base:clamp(1rem,0.95rem + 0.25vw,1.125rem);
+  --text-lg:clamp(1.125rem,1rem + 0.75vw,1.5rem);
+  --text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+  --space-1:0.25rem;--space-2:0.5rem;--space-3:0.75rem;--space-4:1rem;
+  --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;
+  --transition:180ms cubic-bezier(0.16,1,0.3,1);
+}
+[data-theme="dark"]{
+  --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;
+  --color-surface-offset:#1d1c1a;--color-border:#393836;--color-divider:#262523;
+  --color-text:#cdccca;--color-text-muted:#797876;--color-text-faint:#5a5957;
+  --color-primary:#4f98a3;--color-primary-hover:#227f8b;
+  --color-success:#6daa45;--color-error:#d163a7;--color-warning:#bb653b;
+  --color-orange:#fdab43;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.2);--shadow-md:0 4px 12px rgba(0,0,0,0.3);
+}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100dvh;font-family:'Geist','Inter',sans-serif;font-size:var(--text-base);color:var(--color-text);background:var(--color-bg);line-height:1.6}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit;transition:color var(--transition),background var(--transition),border-color var(--transition)}
+input{font:inherit;color:inherit}
+code,pre,.mono{font-family:'Geist Mono','Fira Code',monospace}
+
+.app{display:grid;grid-template-rows:56px 1fr;min-height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;padding-inline:var(--space-6);background:var(--color-surface);border-bottom:1px solid var(--color-border);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:var(--space-2);font-weight:600;font-size:var(--text-base);letter-spacing:-0.02em}
+.logo svg{color:var(--color-primary)}
+.theme-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-md);color:var(--color-text-muted)}
+.theme-btn:hover{background:var(--color-surface-offset);color:var(--color-text)}
+main{display:grid;grid-template-columns:240px 1fr;height:calc(100dvh - 56px)}
+nav{background:var(--color-surface);border-right:1px solid var(--color-border);padding:var(--space-4) var(--space-3);display:flex;flex-direction:column;gap:var(--space-1);overflow-y:auto}
+.nav-label{font-size:var(--text-xs);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-text-faint);padding:var(--space-4) var(--space-3) var(--space-2)}
+.nav-item{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);color:var(--color-text-muted);font-size:var(--text-sm);cursor:pointer;border:none;width:100%;text-align:left;transition:background var(--transition),color var(--transition)}
+.nav-item:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.nav-item.active{background:rgba(79,152,163,0.12);color:var(--color-primary);font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-user{background:#4f98a3}.dot-product{background:#6daa45}.dot-order{background:#fdab43}
+.content{overflow-y:auto;padding:var(--space-8);background:var(--color-bg)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--color-surface);border:1px solid rgba(40,37,29,0.08);border-radius:var(--radius-xl);padding:var(--space-6);box-shadow:var(--shadow-sm);margin-bottom:var(--space-5)}
+[data-theme="dark"] .card{border-color:rgba(205,204,202,0.06)}
+.card-title{font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-1)}
+.card-desc{font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-5)}
+.badge{display:inline-flex;align-items:center;padding:2px var(--space-2);border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:500}
+.badge-user{background:rgba(79,152,163,0.15);color:#4f98a3}
+.badge-product{background:rgba(67,122,34,0.15);color:var(--color-success)}
+.badge-order{background:rgba(218,113,1,0.15);color:var(--color-orange)}
+.badge-port{background:var(--color-surface-offset);color:var(--color-text-muted)}
+.badge-get{background:rgba(67,122,34,0.15);color:var(--color-success)}
+.badge-post{background:rgba(218,113,1,0.15);color:var(--color-orange)}
+.form-group{margin-bottom:var(--space-4)}
+label{display:block;font-size:var(--text-sm);font-weight:500;margin-bottom:var(--space-2);color:var(--color-text-muted)}
+input[type=text],input[type=email],input[type=number]{width:100%;padding:var(--space-2) var(--space-3);background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-md);font-size:var(--text-sm);outline:none;transition:border-color var(--transition),box-shadow var(--transition)}
+input:focus{border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(79,152,163,0.15)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4)}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--space-4)}
+.btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-5);border-radius:var(--radius-md);font-size:var(--text-sm);font-weight:500;transition:background var(--transition),transform var(--transition)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:var(--color-primary);color:#fff}
+.btn-primary:hover{background:var(--color-primary-hover)}
+.btn-ghost{border:1px solid var(--color-border);color:var(--color-text-muted)}
+.btn-ghost:hover{background:var(--color-surface-offset);color:var(--color-text)}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.response-box{background:var(--color-bg);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;margin-top:var(--space-4)}
+.response-header{display:flex;align-items:center;justify-content:space-between;padding:var(--space-3) var(--space-4);background:var(--color-surface-offset);border-bottom:1px solid var(--color-border)}
+.response-status{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);font-weight:600}
+.status-dot{width:8px;height:8px;border-radius:50%}
+.status-ok{background:var(--color-success)}.status-err{background:var(--color-error)}.status-idle{background:var(--color-text-faint)}
+.response-time{font-size:var(--text-xs);color:var(--color-text-faint);font-family:'Geist Mono',monospace}
+.response-body{padding:var(--space-4);min-height:80px;max-height:260px;overflow-y:auto}
+pre{font-family:'Geist Mono',monospace;font-size:var(--text-xs);line-height:1.7;white-space:pre-wrap;word-break:break-all;color:var(--color-text-muted)}
+.jkey{color:var(--color-primary)}.jstr{color:var(--color-success)}.jnum{color:var(--color-orange)}.jbool{color:var(--color-warning)}.jnull{color:var(--color-text-faint)}
+.history-list{display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-2)}
+.history-item{display:flex;align-items:center;padding:var(--space-3) var(--space-4);background:var(--color-surface);border:1px solid rgba(40,37,29,0.06);border-radius:var(--radius-lg);gap:var(--space-3)}
+[data-theme="dark"] .history-item{border-color:rgba(205,204,202,0.05)}
+.hmethod{font-size:var(--text-xs);font-weight:700;font-family:'Geist Mono',monospace;padding:2px 6px;border-radius:var(--radius-sm)}
+.mGET{background:rgba(67,122,34,0.15);color:var(--color-success)}
+.mPOST{background:rgba(218,113,1,0.15);color:var(--color-orange)}
+.hurl{font-size:var(--text-xs);font-family:'Geist Mono',monospace;color:var(--color-text-muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcode{font-size:var(--text-xs);font-family:'Geist Mono',monospace;font-weight:600}
+.c2{color:var(--color-success)}.c4,.c5,.c0{color:var(--color-error)}
+.htime{font-size:var(--text-xs);color:var(--color-text-faint)}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-4);margin-bottom:var(--space-6)}
+.service-card{background:var(--color-surface);border:1px solid rgba(40,37,29,0.08);border-radius:var(--radius-xl);padding:var(--space-5);box-shadow:var(--shadow-sm)}
+[data-theme="dark"] .service-card{border-color:rgba(205,204,202,0.06)}
+.service-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--space-3)}
+.service-name{font-weight:600;font-size:var(--text-base)}
+.service-port{font-size:var(--text-xs);font-family:'Geist Mono',monospace;color:var(--color-text-muted)}
+.service-desc{font-size:var(--text-sm);color:var(--color-text-muted);line-height:1.5}
+.service-status{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-4);font-size:var(--text-xs);color:var(--color-text-faint)}
+.pulse{width:8px;height:8px;border-radius:50%}
+.pulse-up{background:var(--color-success);animation:pglow 2s ease infinite}
+.pulse-down{background:var(--color-error)}
+.pulse-idle{background:var(--color-text-faint)}
+@keyframes pglow{0%,100%{box-shadow:0 0 0 0 rgba(67,122,34,0.4)}50%{box-shadow:0 0 0 5px rgba(67,122,34,0)}}
+.section-title{font-size:var(--text-xl);font-weight:600;letter-spacing:-0.02em;margin-bottom:var(--space-2)}
+.section-sub{font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-6)}
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--space-12) var(--space-8);color:var(--color-text-muted)}
+.empty-state svg{margin-bottom:var(--space-4);color:var(--color-text-faint)}
+.empty-state h3{font-size:var(--text-base);font-weight:600;color:var(--color-text);margin-bottom:var(--space-2)}
+.empty-state p{font-size:var(--text-sm);max-width:36ch}
+.info-box{background:rgba(218,113,1,0.06);border:1px solid rgba(218,113,1,0.2);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin-bottom:var(--space-4);font-size:var(--text-xs);color:var(--color-text-muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner-inline{width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.6s linear infinite;display:none}
+.loading .spinner-inline{display:block}
+.loading .btn-text{display:none}
+@media(max-width:768px){
+  main{grid-template-columns:1fr}
+  nav{display:none}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .services-grid{grid-template-columns:1fr}
+  .content{padding:var(--space-4)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/>
+      <line x1="7" y1="11.5" x2="17" y2="6"/><line x1="7" y1="12.5" x2="17" y2="18"/>
+    </svg>
+    <span>&#956; Services Tester</span>
+  </div>
+  <button class="theme-btn" data-theme-toggle aria-label="Toggle theme">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</header>
+<main>
+  <nav>
+    <span class="nav-label">Services</span>
+    <button class="nav-item active" onclick="showPanel('overview',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </button>
+    <button class="nav-item" onclick="showPanel('user',this)">
+      <span class="dot dot-user"></span>user-service
+    </button>
+    <button class="nav-item" onclick="showPanel('product',this)">
+      <span class="dot dot-product"></span>product-service
+    </button>
+    <button class="nav-item" onclick="showPanel('order',this)">
+      <span class="dot dot-order"></span>order-service
+    </button>
+    <span class="nav-label" style="margin-top:var(--space-4)">Tools</span>
+    <button class="nav-item" onclick="showPanel('history',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Request History
+    </button>
+  </nav>
+  <div class="content">
+
+    <!-- Overview -->
+    <div id="panel-overview" class="panel active">
+      <div class="section-title">Overview</div>
+      <div class="section-sub">Your three microservices at a glance.</div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-card-top"><div><div class="service-name">user-service</div><div class="service-port">:8081</div></div><span class="badge badge-user">User</span></div>
+          <div class="service-desc">Manages users. Create and retrieve by ID.</div>
+          <div class="service-status"><span class="pulse pulse-idle" id="pulse-user"></span><span id="status-user-text">Unknown</span></div>
+        </div>
+        <div class="service-card">
+          <div class="service-card-top"><div><div class="service-name">product-service</div><div class="service-port">:8082</div></div><span class="badge badge-product">Product</span></div>
+          <div class="service-desc">Manages products. Create and retrieve by ID.</div>
+          <div class="service-status"><span class="pulse pulse-idle" id="pulse-product"></span><span id="status-product-text">Unknown</span></div>
+        </div>
+        <div class="service-card">
+          <div class="service-card-top"><div><div class="service-name">order-service</div><div class="service-port">:8083</div></div><span class="badge badge-order">Order</span></div>
+          <div class="service-desc">Places orders. Calls user & product services to validate.</div>
+          <div class="service-status"><span class="pulse pulse-idle" id="pulse-order"></span><span id="status-order-text">Unknown</span></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" onclick="pingAll()" style="margin-bottom:var(--space-6)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Ping all services
+      </button>
+      <div class="card">
+        <div class="card-title">Request Flow</div>
+        <div class="card-desc">What happens when you place an order</div>
+        <div style="background:var(--color-bg);border-radius:var(--radius-lg);padding:var(--space-5);font-family:'Geist Mono',monospace;font-size:var(--text-xs);line-height:2.2;color:var(--color-text-muted)">
+          <span style="color:var(--color-text-faint)">POST /orders?userId=1&amp;productId=1&amp;quantity=2</span><br>
+          <span style="color:var(--color-orange)">  &rarr; order-service :8083</span><br>
+          <span style="color:var(--color-text-faint)">      &boxv;&nbsp; GET /users/1</span>  <span style="color:#4f98a3">&rarr; user-service :8081 &check;</span><br>
+          <span style="color:var(--color-text-faint)">      &boxv;&nbsp; GET /products/1</span>  <span style="color:var(--color-success)">&rarr; product-service :8082 &check;</span><br>
+          <span style="color:var(--color-text-faint)">      &boxur;&nbsp; INSERT INTO orders &rarr; H2 (ordersdb)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Service -->
+    <div id="panel-user" class="panel">
+      <div class="section-title">user-service <span class="badge badge-port" style="vertical-align:middle">:8081</span></div>
+      <div class="section-sub">Create and retrieve users from the isolated H2 database.</div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-1)">
+          <span class="badge badge-post">POST</span><span class="card-title" style="margin:0">/users</span>
+        </div>
+        <div class="card-desc">Create a new user</div>
+        <div class="form-row">
+          <div class="form-group"><label>Name</label><input type="text" id="user-name" value="Ali" placeholder="Ali"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="user-email" value="ali@example.com" placeholder="ali@example.com"></div>
+        </div>
+        <button class="btn btn-primary" id="btn-cu" onclick="createUser()">
+          <span class="spinner-inline" id="sp-cu"></span><span class="btn-text">Create User</span>
+        </button>
+        <div class="response-box">
+          <div class="response-header"><div class="response-status"><span class="status-dot status-idle" id="dot-cu"></span><span id="lbl-cu">Waiting</span></div><span class="response-time" id="t-cu"></span></div>
+          <div class="response-body"><pre id="pre-cu" style="color:var(--color-text-faint)">-- no request sent yet --</pre></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-1)">
+          <span class="badge badge-get">GET</span><span class="card-title" style="margin:0">/users/{id}</span>
+        </div>
+        <div class="card-desc">Retrieve a user by ID</div>
+        <div class="form-group" style="max-width:180px"><label>User ID</label><input type="number" id="ug-id" value="1" min="1"></div>
+        <button class="btn btn-primary" id="btn-gu" onclick="getUser()">
+          <span class="spinner-inline" id="sp-gu"></span><span class="btn-text">Get User</span>
+        </button>
+        <div class="response-box">
+          <div class="response-header"><div class="response-status"><span class="status-dot status-idle" id="dot-gu"></span><span id="lbl-gu">Waiting</span></div><span class="response-time" id="t-gu"></span></div>
+          <div class="response-body"><pre id="pre-gu" style="color:var(--color-text-faint)">-- no request sent yet --</pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Service -->
+    <div id="panel-product" class="panel">
+      <div class="section-title">product-service <span class="badge badge-port" style="vertical-align:middle">:8082</span></div>
+      <div class="section-sub">Create and retrieve products from the isolated H2 database.</div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-1)">
+          <span class="badge badge-post">POST</span><span class="card-title" style="margin:0">/products</span>
+        </div>
+        <div class="card-desc">Create a new product</div>
+        <div class="form-row">
+          <div class="form-group"><label>Product Name</label><input type="text" id="prod-name" value="Laptop" placeholder="Laptop"></div>
+          <div class="form-group"><label>Price ($)</label><input type="number" id="prod-price" value="999.99" step="0.01" min="0"></div>
+        </div>
+        <button class="btn btn-primary" id="btn-cp" onclick="createProduct()">
+          <span class="spinner-inline" id="sp-cp"></span><span class="btn-text">Create Product</span>
+        </button>
+        <div class="response-box">
+          <div class="response-header"><div class="response-status"><span class="status-dot status-idle" id="dot-cp"></span><span id="lbl-cp">Waiting</span></div><span class="response-time" id="t-cp"></span></div>
+          <div class="response-body"><pre id="pre-cp" style="color:var(--color-text-faint)">-- no request sent yet --</pre></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-1)">
+          <span class="badge badge-get">GET</span><span class="card-title" style="margin:0">/products/{id}</span>
+        </div>
+        <div class="card-desc">Retrieve a product by ID</div>
+        <div class="form-group" style="max-width:180px"><label>Product ID</label><input type="number" id="pg-id" value="1" min="1"></div>
+        <button class="btn btn-primary" id="btn-gp" onclick="getProduct()">
+          <span class="spinner-inline" id="sp-gp"></span><span class="btn-text">Get Product</span>
+        </button>
+        <div class="response-box">
+          <div class="response-header"><div class="response-status"><span class="status-dot status-idle" id="dot-gp"></span><span id="lbl-gp">Waiting</span></div><span class="response-time" id="t-gp"></span></div>
+          <div class="response-body"><pre id="pre-gp" style="color:var(--color-text-faint)">-- no request sent yet --</pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Service -->
+    <div id="panel-order" class="panel">
+      <div class="section-title">order-service <span class="badge badge-port" style="vertical-align:middle">:8083</span></div>
+      <div class="section-sub">Place orders. Validates user and product existence before saving.</div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-1)">
+          <span class="badge badge-post">POST</span><span class="card-title" style="margin:0">/orders</span>
+        </div>
+        <div class="card-desc">Place an order</div>
+        <div class="form-row-3">
+          <div class="form-group"><label>User ID</label><input type="number" id="ord-uid" value="1" min="1"></div>
+          <div class="form-group"><label>Product ID</label><input type="number" id="ord-pid" value="1" min="1"></div>
+          <div class="form-group"><label>Quantity</label><input type="number" id="ord-qty" value="2" min="1"></div>
+        </div>
+        <div class="info-box"><strong style="color:var(--color-orange)">Flow:</strong> order-service &rarr; validates user via user-service &rarr; validates product via product-service &rarr; saves to ordersdb</div>
+        <button class="btn btn-primary" id="btn-po" onclick="placeOrder()">
+          <span class="spinner-inline" id="sp-po"></span><span class="btn-text">Place Order</span>
+        </button>
+        <div class="response-box">
+          <div class="response-header"><div class="response-status"><span class="status-dot status-idle" id="dot-po"></span><span id="lbl-po">Waiting</span></div><span class="response-time" id="t-po"></span></div>
+          <div class="response-body"><pre id="pre-po" style="color:var(--color-text-faint)">-- no request sent yet --</pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div id="panel-history" class="panel">
+      <div class="section-title">Request History</div>
+      <div class="section-sub">All requests made this session.</div>
+      <button class="btn btn-ghost" onclick="clearHist()" style="margin-bottom:var(--space-4)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        Clear history
+      </button>
+      <div id="hist-list"></div>
+    </div>
+
+  </div>
+</main>
+</div>
+<script>
+// Theme
+(function(){
+  const t=document.querySelector('[data-theme-toggle]'),r=document.documentElement;
+  let d=r.getAttribute('data-theme')||'dark';
+  function si(){t.innerHTML=d==='dark'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';}
+  si();t.onclick=()=>{d=d==='dark'?'light':'dark';r.setAttribute('data-theme',d);si();};
+})();
+
+function showPanel(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+let hist=[];
+function addH(m,u,s,ms){hist.unshift({m,u,s,ms,ts:new Date().toLocaleTimeString()});renderH();}
+function renderH(){
+  const el=document.getElementById('hist-list');
+  if(!hist.length){el.innerHTML='<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><h3>No requests yet</h3><p>Send a request from any panel to see it here.</p></div>';return;}
+  el.innerHTML='<div class="history-list">'+hist.map(h=>`<div class="history-item"><span class="hmethod m${h.m}">${h.m}</span><span class="hurl">${h.u}</span><span class="hcode c${h.s?Math.floor(h.s/100):'0'}">${h.s||'ERR'}</span><span class="htime">${h.ms}ms &bull; ${h.ts}</span></div>`).join('')+'</div>';
+}
+function clearHist(){hist=[];renderH();}
+renderH();
+
+function pj(data){
+  return JSON.stringify(data,null,2).replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,m=>{
+    if(/^"/.test(m))return m.endsWith(':')?`<span class="jkey">${m}</span>`:`<span class="jstr">${m}</span>`;
+    if(/true|false/.test(m))return `<span class="jbool">${m}</span>`;
+    if(/null/.test(m))return `<span class="jnull">${m}</span>`;
+    return `<span class="jnum">${m}</span>`;
+  });
+}
+
+async function req(method,url,body,ids){
+  const b=document.getElementById(ids.btn);
+  b.disabled=true;b.classList.add('loading');
+  const dot=document.getElementById(ids.dot),lbl=document.getElementById(ids.lbl),
+        tel=document.getElementById(ids.t),pre=document.getElementById(ids.pre);
+  dot.className='status-dot status-idle';lbl.textContent='Sending...';tel.textContent='';
+  pre.innerHTML='<span style="color:var(--color-text-faint)">waiting...</span>';
+  const s=Date.now();
+  try{
+    const o={method,headers:{'Content-Type':'application/json'}};
+    if(body)o.body=JSON.stringify(body);
+    const r=await fetch(url,o);
+    const ms=Date.now()-s;
+    let data;try{data=await r.json();}catch(e){data=await r.text();}
+    dot.className='status-dot '+(r.ok?'status-ok':'status-err');
+    lbl.textContent=r.status+' '+r.statusText;tel.textContent=ms+'ms';
+    pre.innerHTML=typeof data==='object'?pj(data):data;
+    addH(method,url,r.status,ms);
+  }catch(e){
+    const ms=Date.now()-s;
+    dot.className='status-dot status-err';lbl.textContent='Connection refused';tel.textContent=ms+'ms';
+    pre.innerHTML='<span style="color:var(--color-error)">Could not connect to '+url+'\nMake sure the service is running:\n  ./mvnw spring-boot:run</span>';
+    addH(method,url,0,ms);
+  }finally{b.disabled=false;b.classList.remove('loading');}
+}
+
+function createUser(){
+  req('POST','http://localhost:8081/users',
+    {name:document.getElementById('user-name').value,email:document.getElementById('user-email').value},
+    {btn:'btn-cu',dot:'dot-cu',lbl:'lbl-cu',t:'t-cu',pre:'pre-cu'});}
+function getUser(){
+  req('GET','http://localhost:8081/users/'+document.getElementById('ug-id').value,null,
+    {btn:'btn-gu',dot:'dot-gu',lbl:'lbl-gu',t:'t-gu',pre:'pre-gu'});}
+function createProduct(){
+  req('POST','http://localhost:8082/products',
+    {name:document.getElementById('prod-name').value,price:parseFloat(document.getElementById('prod-price').value)},
+    {btn:'btn-cp',dot:'dot-cp',lbl:'lbl-cp',t:'t-cp',pre:'pre-cp'});}
+function getProduct(){
+  req('GET','http://localhost:8082/products/'+document.getElementById('pg-id').value,null,
+    {btn:'btn-gp',dot:'dot-gp',lbl:'lbl-gp',t:'t-gp',pre:'pre-gp'});}
+function placeOrder(){
+  const u=document.getElementById('ord-uid').value,p=document.getElementById('ord-pid').value,q=document.getElementById('ord-qty').value;
+  req('POST','http://localhost:8083/orders?userId='+u+'&productId='+p+'&quantity='+q,null,
+    {btn:'btn-po',dot:'dot-po',lbl:'lbl-po',t:'t-po',pre:'pre-po'});}
+
+async function pingAll(){
+  const svcs=[
+    {port:8081,path:'/users/1',pi:'pulse-user',ti:'status-user-text'},
+    {port:8082,path:'/products/1',pi:'pulse-product',ti:'status-product-text'},
+    {port:8083,path:'/orders/1',pi:'pulse-order',ti:'status-order-text'},
+  ];
+  for(const s of svcs){
+    document.getElementById(s.ti).textContent='Checking...';
+    try{
+      await fetch('http://localhost:'+s.port+s.path);
+      document.getElementById(s.pi).className='pulse pulse-up';
+      document.getElementById(s.ti).textContent='Online';
+    }catch(e){
+      document.getElementById(s.pi).className='pulse pulse-down';
+      document.getElementById(s.ti).textContent='Offline';
+    }
+  }
+}
+</script>
+</body>
+</html>
